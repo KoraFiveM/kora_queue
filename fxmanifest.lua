@@ -1,4 +1,5 @@
 fx_version 'cerulean'
+name 'kora_queue'
 version '1.0.0'
 game 'common'
 lua54 'yes'
