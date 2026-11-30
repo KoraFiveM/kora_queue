@@ -7,9 +7,9 @@
 > **Help shape Kora:** try it out, share feedback, report bugs through this
 > repository’s Issues, and contribute improvements through pull requests.
 
-# ConnectQueue
----
-Easy to use queue system for FiveM with:
+# kora_queue
+
+Connection queue for the Kora framework, a rework of ConnectQueue, with:
 - Simple API
 - Priority System
 - Config
@@ -17,10 +17,12 @@ Easy to use queue system for FiveM with:
     - Require steam
     - Language options
 
-**Please report any bugs on the release thread [Here](https://forum.fivem.net/t/alpha-connectqueue-a-server-queue-system-fxs/22228) or through [GitHub](https://github.com/Nick78111/ConnectQueue/issues).**
+Report bugs through this repository's Issues.
 
-## How to install
----
+## Requirements and installation
+
+Requires `kora_lib`. The normal install path is the [Kora installer](https://github.com/KoraFiveM/kora-installer) or the [txAdmin recipe](https://github.com/KoraFiveM/txAdminRecipe). Manually:
+
 - Drop the folder inside your resources folder.
 - Add `ensure kora_queue` inside your server.cfg. - *Preferrably at the top*
 - Set convars to your liking.
@@ -28,12 +30,10 @@ Easy to use queue system for FiveM with:
 - Keep the folder name `kora_queue`; renaming the resource may cause problems.
 
 ## ConVars
----
 	set sv_debugqueue false # prints debug messages to console (default: false)
 	set sv_displayqueue true # shows queue count in the server name '[count] server name'
 
 ## How to use / Examples
----
 To use the API add `server_script "@kora_queue/connectqueue.lua"` at the top of the `fxmanifest.lua` file in question.
 I would also suggest adding `dependency "kora_queue"` to it aswell.
 You may now use any of the functions below, anywhere in that resource.
@@ -110,3 +110,11 @@ Run `lua test/smoke/join_delay.lua` from the resource root to check startup admi
 Run `lua test/smoke/queue_facade.lua` to check consumer readiness, callbacks and exports across queue restarts without starting FiveM.
 
 Full documentation: see [docs/](docs/index.md). The helper script is `@kora_queue/connectqueue.lua`.
+
+## Credits
+
+Based on [ConnectQueue](https://github.com/Nick78111/ConnectQueue) by Nick78111 and contributors.
+
+## Licence
+
+GPL-3.0, see [LICENSE](LICENSE).
