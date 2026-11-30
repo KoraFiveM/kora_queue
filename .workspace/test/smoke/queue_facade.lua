@@ -1,4 +1,4 @@
--- Run from the resource root: lua test/smoke/queue_facade.lua
+-- Run from the resource root: lua .workspace/test/smoke/queue_facade.lua
 -- Optional resource path supports an isolated original-source control.
 local resource = arg[1] or '.'
 local function provider()
