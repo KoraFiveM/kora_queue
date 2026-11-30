@@ -1,4 +1,4 @@
--- Run from the resource root: lua test/smoke/join_delay.lua
+-- Run from the resource root: lua .workspace/test/smoke/join_delay.lua
 -- An optional resource path supports isolated original-source controls.
 local resource = arg[1] or '.'
 
