@@ -61,17 +61,17 @@ The manifest block above omits two lines that the real `fxmanifest.lua` also con
 ## Convars
 
 ```cfg
-set sv_debugqueue true
+set sv_debugqueue false
 set sv_displayqueue true
 ```
 
 | Convar | Default | Effect |
 | --- | --- | --- |
-| `sv_debugqueue` | `true` | Prints `QUEUE:` debug messages to the console. Set to `false` to silence them. |
+| `sv_debugqueue` | `false` | Prints `QUEUE:` debug messages to the console. Set to `true` to enable them. |
 | `sv_displayqueue` | `true` | While players are queued, prefixes `sv_hostname` with `[count] `. Only active when `sv_hostname` is set (not the default `default FXServer`). |
 | `sv_maxclients` | `30` if unset | Player limit used by the queue. Re-read every second. |
 
-`sv_debugqueue` and `sv_displayqueue` are re-read every second, so they can be changed at runtime. Both default to enabled when unset.
+`sv_debugqueue` and `sv_displayqueue` are re-read every second, so they can be changed at runtime. `sv_debugqueue` defaults to disabled and `sv_displayqueue` to enabled when unset.
 
 ## Using the API from another resource
 

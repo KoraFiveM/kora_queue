@@ -168,7 +168,7 @@ queue commands
 
 ## Debug logging
 
-All of the above (and the resource's own connection-flow logging) only print when `Queue:DebugPrint` is active, which follows the `sv_debugqueue` convar (default `true`).
+All of the above (and the resource's own connection-flow logging) only print when `Queue:DebugPrint` is active, which follows the `sv_debugqueue` convar (default `false`).
 
 ## Command summary
 

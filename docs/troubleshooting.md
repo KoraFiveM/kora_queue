@@ -7,7 +7,7 @@ sidebar_position: 9
 
 ## Console is full of `QUEUE:` messages
 
-`sv_debugqueue` defaults to `true`. Set `set sv_debugqueue false` in `server.cfg`.
+`sv_debugqueue` defaults to `false`. If you enabled it, set `set sv_debugqueue false` in `server.cfg`.
 
 ## Players cannot join right after a restart
 

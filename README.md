@@ -22,20 +22,20 @@ Easy to use queue system for FiveM with:
 ## How to install
 ---
 - Drop the folder inside your resources folder.
-- Add `start connectqueue` inside your server.cfg. - *Preferrably at the top*
+- Add `ensure kora_queue` inside your server.cfg. - *Preferrably at the top*
 - Set convars to your liking.
-- Open `connectqueue/server/sv_queue_config.lua` and edit to your liking.
-- Renaming the resource may cause problems.
+- Open `kora_queue/server/sv_queue_config.lua` and edit to your liking.
+- Keep the folder name `kora_queue`; renaming the resource may cause problems.
 
 ## ConVars
 ---
-	set sv_debugqueue true # prints debug messages to console
+	set sv_debugqueue false # prints debug messages to console (default: false)
 	set sv_displayqueue true # shows queue count in the server name '[count] server name'
 
 ## How to use / Examples
 ---
-To use the API add `server_script "@connectqueue/connectqueue.lua"` at the top of the `__resource.lua` file in question.
-I would also suggest adding `dependency "connectqueue"` to it aswell.
+To use the API add `server_script "@kora_queue/connectqueue.lua"` at the top of the `fxmanifest.lua` file in question.
+I would also suggest adding `dependency "kora_queue"` to it aswell.
 You may now use any of the functions below, anywhere in that resource.
 
 ### OnReady
@@ -109,4 +109,4 @@ Run `lua test/smoke/join_delay.lua` from the resource root to check startup admi
 
 Run `lua test/smoke/queue_facade.lua` to check consumer readiness, callbacks and exports across queue restarts without starting FiveM.
 
-Full documentation: see [docs/](docs/index.md). Note: the install and API examples above predate the rename; the resource is `kora_queue` and the helper script is `@kora_queue/connectqueue.lua`.
+Full documentation: see [docs/](docs/index.md). The helper script is `@kora_queue/connectqueue.lua`.

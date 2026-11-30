@@ -1,6 +1,8 @@
-fx_version 'bodacious'
-version '0.2.2'
+fx_version 'cerulean'
+name 'kora_queue'
+version '1.0.0'
 game 'common'
+lua54 'yes'
 dependency 'kora_lib'
 shared_script '@kora_lib/init.lua'
 
