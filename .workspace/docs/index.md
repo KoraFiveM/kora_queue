@@ -37,6 +37,5 @@ Current version: see `version` in `fxmanifest.lua`.
 
 - `lua .workspace/test/smoke/join_delay.lua` (from the repository root) checks startup admission timing with a controlled clock and deferrals.
 - `lua .workspace/test/smoke/queue_facade.lua` checks consumer readiness, callbacks and exports across queue restarts.
-- `tests/checklist-core-and-libraries.feature` holds manual QA scenarios for `kora_qa`, registered with `qa_feature` in `fxmanifest.lua`.
 
 Neither smoke test starts FiveM. The resource has no database tables, items, locales, NUI or client UI beyond the connection card, and defines no ACE permissions.

@@ -56,7 +56,7 @@ files { 'locales/*.lua' }
 
 ## Manifest notes
 
-The manifest block above omits two lines that the real `fxmanifest.lua` also contains: `version '0.2.0'` (the release version) and `qa_feature 'tests/*.feature'` (manual QA scenarios for `kora_qa`).
+The manifest block above omits one line that the real `fxmanifest.lua` also contains: `version '0.2.0'` (the release version).
 
 ## Convars
 
