@@ -109,7 +109,7 @@ Run `lua .workspace/test/smoke/join_delay.lua` from the resource root to check s
 
 Run `lua .workspace/test/smoke/queue_facade.lua` to check consumer readiness, callbacks and exports across queue restarts without starting FiveM.
 
-Full documentation: see [docs/](docs/index.md). The helper script is `@kora_queue/connectqueue.lua`.
+Full documentation: see [.workspace/docs/](.workspace/docs/index.md). The helper script is `@kora_queue/connectqueue.lua`.
 
 ## Credits
 
