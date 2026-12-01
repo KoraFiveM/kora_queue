@@ -1,6 +1,6 @@
 # kora_queue agent guide
 
-`kora_queue` is the Kora connection queue (a ConnectQueue fork): it holds players in a deferral with an Adaptive Card while the server is full, orders them by priority, and exposes a small API to other resources. Layout: `fxmanifest.lua`, `server/sv_queue_config.lua` (config), `shared/sh_queue.lua` (server queue logic and the client `Queue:playerActivated` trigger), `connectqueue.lua` (helper script consumers load as `@kora_queue/connectqueue.lua`), `.workspace/test/smoke/` (offline Lua regression) and `tests/` (kora_qa feature files).
+`kora_queue` is the Kora connection queue (a ConnectQueue fork): it holds players in a deferral with an Adaptive Card while the server is full, orders them by priority, and exposes a small API to other resources. Layout: `fxmanifest.lua`, `server/sv_queue_config.lua` (config), `shared/sh_queue.lua` (server queue logic and the client `Queue:playerActivated` trigger), `connectqueue.lua` (helper script consumers load as `@kora_queue/connectqueue.lua`), `.workspace/test/smoke/` (offline Lua regression) and `.workspace/qa/` (kora_qa feature files).
 
 ## Documentation
 
