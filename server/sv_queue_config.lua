@@ -4,9 +4,9 @@ Config = {}
 -- a lot of the steamid converting websites are broken rn and give you the wrong steamid. I use https://steamid.xyz/ with no problems.
 -- you can also give priority through the API, read the examples/readme.
 Config.Priority = {
-    ["STEAM_0:1:0000####"] = 1,
-    ["steam:110000######"] = 25,
-    ["ip:127.0.0.0"] = 85
+	["STEAM_0:1:0000####"] = 1,
+	["steam:110000######"] = 25,
+	["ip:127.0.0.0"] = 85,
 }
 
 -- require people to run steam
@@ -38,7 +38,7 @@ Config.GraceTime = 480
 
 Config.AntiSpam = false
 Config.AntiSpamTimer = 30
-Config.PleaseWait = Kora.lang('queue.please_wait')
+Config.PleaseWait = Kora.lang("queue.please_wait")
 
 -- on resource start, players can join the queue but will not let them join for __ milliseconds
 -- this will let the queue settle and lets other resources finish initializing
@@ -49,60 +49,59 @@ Config.ShowTemp = false
 
 -- simple localization
 Config.Language = {
-    joining = Kora.lang('queue.joining'),
-    connecting = Kora.lang('queue.connecting'),
-    idrr = Kora.lang('queue.identifiers_unavailable'),
-    err = Kora.lang('queue.error'),
-    pos = Kora.lang('queue.position'),
-    connectingerr = Kora.lang('queue.connecting_error'),
-    timedout = Kora.lang('queue.timed_out'),
-    wlonly = Kora.lang('queue.whitelist_only'),
-    steam = Kora.lang('queue.steam_required'),
+	joining = Kora.lang("queue.joining"),
+	connecting = Kora.lang("queue.connecting"),
+	idrr = Kora.lang("queue.identifiers_unavailable"),
+	err = Kora.lang("queue.error"),
+	pos = Kora.lang("queue.position"),
+	connectingerr = Kora.lang("queue.connecting_error"),
+	timedout = Kora.lang("queue.timed_out"),
+	wlonly = Kora.lang("queue.whitelist_only"),
+	steam = Kora.lang("queue.steam_required"),
 }
-
 
 -- Connection queue card shown while a player is waiting to join.
 -- This uses FiveM's deferral Adaptive Card support, so it is visible before
 -- the player has loaded into the server. Set enabled = false to use the
 -- original text-only queue messages.
 Config.Card = {
-    enabled = true,
-    fallbackToText = true,
+	enabled = true,
+	fallbackToText = true,
 
-    image = {
-        enabled = false,
-        url = "",
-        size = "Large",
-        horizontalAlignment = "Center"
-    },
+	image = {
+		enabled = false,
+		url = "",
+		size = "Large",
+		horizontalAlignment = "Center",
+	},
 
-    title = "Kora",
-    description = "Welcome to Kora. Please wait while we find you a slot.",
+	title = "Kora",
+	description = "Welcome to Kora. Please wait while we find you a slot.",
 
-    show = {
-        playerName = true,
-        position = true,
-        queueSize = true,
-        queueTime = true,
-        priority = true,
-        serverName = true,
-        maxPlayers = false
-    },
+	show = {
+		playerName = true,
+		position = true,
+		queueSize = true,
+		queueTime = true,
+		priority = true,
+		serverName = true,
+		maxPlayers = false,
+	},
 
-    status = {
-        enabled = true,
-        label = "Status",
-        waiting = "Waiting for a server slot...",
-        joining = "Joining server...",
-        connecting = "Connecting..."
-    },
+	status = {
+		enabled = true,
+		label = "Status",
+		waiting = "Waiting for a server slot...",
+		joining = "Joining server...",
+		connecting = "Connecting...",
+	},
 
-    footer = "Join our community to play.",
+	footer = "Join our community to play.",
 
-    -- Optional extra text blocks. Supported variables:
-    -- ${playerName}, ${position}, ${queueSize}, ${queueTime}, ${priority},
-    -- ${serverName}, ${maxPlayers}, ${status}
-    extraText = {
-        -- "Rules: Be respectful and have fun!",
-    }
+	-- Optional extra text blocks. Supported variables:
+	-- ${playerName}, ${position}, ${queueSize}, ${queueTime}, ${priority},
+	-- ${serverName}, ${maxPlayers}, ${status}
+	extraText = {
+		-- "Rules: Be respectful and have fun!",
+	},
 }
