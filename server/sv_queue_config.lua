@@ -4,9 +4,9 @@ Config = {}
 -- a lot of the steamid converting websites are broken rn and give you the wrong steamid. I use https://steamid.xyz/ with no problems.
 -- you can also give priority through the API, read the examples/readme.
 Config.Priority = {
-    ["STEAM_0:1:0000####"] = 1,
-    ["steam:110000######"] = 25,
-    ["ip:127.0.0.0"] = 85
+    ['STEAM_0:1:0000####'] = 1,
+    ['steam:110000######'] = 25,
+    ['ip:127.0.0.0'] = 85,
 }
 
 -- require people to run steam
@@ -60,7 +60,6 @@ Config.Language = {
     steam = Kora.lang('queue.steam_required'),
 }
 
-
 -- Connection queue card shown while a player is waiting to join.
 -- This uses FiveM's deferral Adaptive Card support, so it is visible before
 -- the player has loaded into the server. Set enabled = false to use the
@@ -71,13 +70,13 @@ Config.Card = {
 
     image = {
         enabled = false,
-        url = "",
-        size = "Large",
-        horizontalAlignment = "Center"
+        url = '',
+        size = 'Large',
+        horizontalAlignment = 'Center',
     },
 
-    title = "Kora",
-    description = "Welcome to Kora. Please wait while we find you a slot.",
+    title = 'Kora',
+    description = 'Welcome to Kora. Please wait while we find you a slot.',
 
     show = {
         playerName = true,
@@ -86,23 +85,23 @@ Config.Card = {
         queueTime = true,
         priority = true,
         serverName = true,
-        maxPlayers = false
+        maxPlayers = false,
     },
 
     status = {
         enabled = true,
-        label = "Status",
-        waiting = "Waiting for a server slot...",
-        joining = "Joining server...",
-        connecting = "Connecting..."
+        label = 'Status',
+        waiting = 'Waiting for a server slot...',
+        joining = 'Joining server...',
+        connecting = 'Connecting...',
     },
 
-    footer = "Join our community to play.",
+    footer = 'Join our community to play.',
 
     -- Optional extra text blocks. Supported variables:
     -- ${playerName}, ${position}, ${queueSize}, ${queueTime}, ${priority},
     -- ${serverName}, ${maxPlayers}, ${status}
     extraText = {
         -- "Rules: Be respectful and have fun!",
-    }
+    },
 }

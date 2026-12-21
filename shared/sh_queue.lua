@@ -3,7 +3,7 @@ if not IsDuplicityVersion() then
         while true do
             Citizen.Wait(0)
             if NetworkIsSessionStarted() then
-                TriggerServerEvent("Queue:playerActivated")
+                TriggerServerEvent('Queue:playerActivated')
                 return
             end
         end
@@ -13,11 +13,10 @@ end
 
 local Queue = {}
 -- EDIT THESE IN SERVER.CFG + OTHER OPTIONS IN CONFIG.LUA
-Queue.MaxPlayers = GetConvarInt("sv_maxclients", 30)
-Queue.Debug = GetConvar("sv_debugqueue", "false") == "true" and true or false
-Queue.DisplayQueue = GetConvar("sv_displayqueue", "true") == "true" and true or false
-Queue.InitHostName = GetConvar("sv_hostname")
-
+Queue.MaxPlayers = GetConvarInt('sv_maxclients', 30)
+Queue.Debug = GetConvar('sv_debugqueue', 'false') == 'true' and true or false
+Queue.DisplayQueue = GetConvar('sv_displayqueue', 'true') == 'true' and true or false
+Queue.InitHostName = GetConvar('sv_hostname')
 
 -- This is needed because msgpack will break when tables are too large
 local _Queue = {}
@@ -46,7 +45,7 @@ local os_time = os.time
 local table_insert = table.insert
 local table_remove = table.remove
 
-Queue.InitHostName = Queue.InitHostName ~= "default FXServer" and Queue.InitHostName or false
+Queue.InitHostName = Queue.InitHostName ~= 'default FXServer' and Queue.InitHostName or false
 
 for id, power in pairs(Config.Priority) do
     _Queue.Priority[string_lower(id)] = power
@@ -56,7 +55,9 @@ end
 -- (event, message, fields); the legacy single-string form is kept for operator
 -- console commands and any external caller and is logged as one `detail` field.
 function Queue:DebugPrint(event, message, fields)
-    if not Queue.Debug then return end
+    if not Queue.Debug then
+        return
+    end
     if message == nil then
         return Kora.logging.debug('queue.debug', 'Queue debug', { detail = tostring(event) })
     end
@@ -66,26 +67,32 @@ end
 -- Converts a hex "steam:" identifier to the legacy steam_0 form. Anything else
 -- (a legacy steam_0:a:b id itself, or a malformed one) has no conversion: nil.
 function Queue:HexIdToSteamId(hexId)
-    if string_sub(hexId, 1, 6) ~= "steam:" then return nil end
+    if string_sub(hexId, 1, 6) ~= 'steam:' then
+        return nil
+    end
     local hex = tonumber(string_sub(hexId, 7), 16)
-    if not hex then return nil end
+    if not hex then
+        return nil
+    end
     local cid = math_floor(hex)
-	local steam64 = tonumber(string_sub( cid, 2))
-	if not steam64 then return nil end
-	steam64 = math_floor(steam64)
-	local a = steam64 % 2 == 0 and 0 or 1
-	local b = math_floor(math_abs(6561197960265728 - steam64 - a) / 2)
-	local sid = "steam_0:"..a..":"..(a == 1 and b -1 or b)
+    local steam64 = tonumber(string_sub(cid, 2))
+    if not steam64 then
+        return nil
+    end
+    steam64 = math_floor(steam64)
+    local a = steam64 % 2 == 0 and 0 or 1
+    local b = math_floor(math_abs(6561197960265728 - steam64 - a) / 2)
+    local sid = 'steam_0:' .. a .. ':' .. (a == 1 and b - 1 or b)
     return sid
 end
 
 function Queue:IsSteamRunning(src)
     for _, id in ipairs(GetPlayerIdentifiers(src)) do
-        if string_sub(id, 1, 5) == "steam" then
+        if string_sub(id, 1, 5) == 'steam' then
             return true
         end
     end
-    
+
     return false
 end
 
@@ -130,10 +137,15 @@ function Queue:IsInQueue(ids, rtnTbl, bySource, connecting)
 
         if not bySource then
             for genericKey2, genericValue2 in ipairs(genericValue1.ids) do
-                if inQueue then break end
+                if inQueue then
+                    break
+                end
 
                 for genericKey3, genericValue3 in ipairs(ids) do
-                    if genericValue3 == genericValue2 then inQueue = true break end
+                    if genericValue3 == genericValue2 then
+                        inQueue = true
+                        break
+                    end
                 end
             end
         else
@@ -160,11 +172,17 @@ function Queue:IsPriority(ids)
     for _, id in ipairs(ids) do
         id = string_lower(id)
 
-        if prioList[id] then prio = prioList[id] break end
+        if prioList[id] then
+            prio = prioList[id]
+            break
+        end
 
-        if string_sub(id, 1, 5) == "steam" then
+        if string_sub(id, 1, 5) == 'steam' then
             local steamid = Queue:HexIdToSteamId(id)
-            if steamid and prioList[steamid] then prio = prioList[steamid] break end
+            if steamid and prioList[steamid] then
+                prio = prioList[steamid]
+                break
+            end
         end
     end
 
@@ -185,11 +203,15 @@ function Queue:HasTempPriority(ids)
     for _, id in pairs(ids) do
         id = string_lower(id)
 
-        if tmpPrio[id] then return tmpPrio[id].power, tmpPrio[id].endTime, id end
+        if tmpPrio[id] then
+            return tmpPrio[id].power, tmpPrio[id].endTime, id
+        end
 
-        if string_sub(id, 1, 5) == "steam" then
+        if string_sub(id, 1, 5) == 'steam' then
             local steamid = Queue:HexIdToSteamId(id)
-            if steamid and tmpPrio[steamid] then return tmpPrio[steamid].power, tmpPrio[steamid].endTime, id end
+            if steamid and tmpPrio[steamid] then
+                return tmpPrio[steamid].power, tmpPrio[steamid].endTime, id
+            end
         end
     end
 
@@ -197,17 +219,21 @@ function Queue:HasTempPriority(ids)
 end
 
 function Queue:AddToQueue(ids, connectTime, name, src, deferrals)
-    if Queue:IsInQueue(ids) then return end
+    if Queue:IsInQueue(ids) then
+        return
+    end
 
     local tmp = {
         source = src,
         ids = ids,
         name = name,
-        priority = Queue:IsPriority(ids) or (src == "debug" and math_random(0, 15)),
+        priority = Queue:IsPriority(ids) or (src == 'debug' and math_random(0, 15)),
         timeout = 0,
         deferrals = deferrals,
         firstconnect = connectTime,
-        queuetime = function() return (os_time() - connectTime) end
+        queuetime = function()
+            return (os_time() - connectTime)
+        end,
     }
 
     local _pos = false
@@ -225,7 +251,11 @@ function Queue:AddToQueue(ids, connectTime, name, src, deferrals)
             end
 
             if _pos then
-                Queue:DebugPrint('queue.prioritized', 'Player was prioritized and placed in queue', { name = tmp.name, position = _pos, queueCount = queueCount })
+                Queue:DebugPrint(
+                    'queue.prioritized',
+                    'Player was prioritized and placed in queue',
+                    { name = tmp.name, position = _pos, queueCount = queueCount }
+                )
                 break
             end
         end
@@ -233,7 +263,11 @@ function Queue:AddToQueue(ids, connectTime, name, src, deferrals)
 
     if not _pos then
         _pos = Queue:GetSize() + 1
-        Queue:DebugPrint('queue.placed', 'Player was placed in queue', { name = tmp.name, position = _pos, queueCount = queueCount })
+        Queue:DebugPrint(
+            'queue.placed',
+            'Player was placed in queue',
+            { name = tmp.name, position = _pos, queueCount = queueCount }
+        )
     end
 
     table_insert(queueList, _pos, tmp)
@@ -260,7 +294,9 @@ function Queue:TempSize()
     local count = 0
 
     for _pos, data in pairs(Queue:GetQueueList()) do
-        if Queue:HasTempPriority(data.ids) then count = count +1 end
+        if Queue:HasTempPriority(data.ids) then
+            count = count + 1
+        end
     end
 
     return count > 0 and count or false
@@ -269,7 +305,9 @@ end
 function Queue:IsInConnecting(ids, bySource, refresh)
     local inConnecting, tbl = Queue:IsInQueue(ids, refresh and true or false, bySource and true or false, true)
 
-    if not inConnecting then return false end
+    if not inConnecting then
+        return false
+    end
 
     if refresh and inConnecting and tbl then
         Queue:GetConnectingList()[inConnecting].timeout = 0
@@ -294,10 +332,15 @@ function Queue:RemoveFromConnecting(ids, bySource, byIndex)
 
         if not bySource then
             for genericKey2, genericValue2 in ipairs(genericValue1.ids) do
-                if inConnecting then break end
+                if inConnecting then
+                    break
+                end
 
                 for genericKey3, genericValue3 in ipairs(ids) do
-                    if genericValue3 == genericValue2 then inConnecting = true break end
+                    if genericValue3 == genericValue2 then
+                        inConnecting = true
+                        break
+                    end
                 end
             end
         else
@@ -315,7 +358,9 @@ end
 
 function Queue:AddToConnecting(ids, ignorePos, autoRemove, done)
     local function remove()
-        if not autoRemove then return end
+        if not autoRemove then
+            return
+        end
 
         done(Config.Language.connectingerr)
         Queue:RemoveFromConnecting(ids)
@@ -325,17 +370,28 @@ function Queue:AddToConnecting(ids, ignorePos, autoRemove, done)
 
     local connList = Queue:GetConnectingList()
 
-    if Queue:ConnectingSize() + Queue:GetPlayerCount() + 1 > Queue.MaxPlayers then remove() return false end
-    
-    if ids[1] == "debug" then
-        table_insert(connList, {source = ids[1], ids = ids, name = ids[1], firstconnect = ids[1], priority = ids[1], timeout = 0})
+    if Queue:ConnectingSize() + Queue:GetPlayerCount() + 1 > Queue.MaxPlayers then
+        remove()
+        return false
+    end
+
+    if ids[1] == 'debug' then
+        table_insert(
+            connList,
+            { source = ids[1], ids = ids, name = ids[1], firstconnect = ids[1], priority = ids[1], timeout = 0 }
+        )
         return true
     end
 
-    if Queue:IsInConnecting(ids) then Queue:RemoveFromConnecting(ids) end
+    if Queue:IsInConnecting(ids) then
+        Queue:RemoveFromConnecting(ids)
+    end
 
     local pos, data = Queue:IsInQueue(ids, true)
-    if not ignorePos and (not pos or pos > 1) then remove() return false end
+    if not ignorePos and (not pos or pos > 1) then
+        remove()
+        return false
+    end
 
     table_insert(connList, data)
     Queue:RemoveFromQueue(ids)
@@ -347,7 +403,7 @@ function Queue:GetIds(src)
     local ids = GetPlayerIdentifiers(src)
     local ip = GetPlayerEndpoint(src)
 
-    ids = (ids and ids[1]) and ids or (ip and {"ip:" .. ip} or false)
+    ids = (ids and ids[1]) and ids or (ip and { 'ip:' .. ip } or false)
     ids = ids ~= nil and ids or false
 
     if ids and #ids > 1 then
@@ -355,7 +411,9 @@ function Queue:GetIds(src)
         -- skip the entry right after a removal if this went forward.
         for k = #ids, 1, -1 do
             local id = ids[k]
-            if string_sub(id, 1, 3) == "ip:" and not Queue:IsPriority({id}) then table_remove(ids, k) end
+            if string_sub(id, 1, 3) == 'ip:' and not Queue:IsPriority({ id }) then
+                table_remove(ids, k)
+            end
         end
     end
 
@@ -363,11 +421,13 @@ function Queue:GetIds(src)
 end
 
 function Queue:AddPriority(id, power, temp)
-    if not id then return false end
+    if not id then
+        return false
+    end
 
-    if type(id) == "table" then
+    if type(id) == 'table' then
         for _id, power in pairs(id) do
-            if _id and type(_id) == "string" and power and type(power) == "number" then
+            if _id and type(_id) == 'string' and power and type(power) == 'number' then
                 Queue:GetPriorityList()[_id] = power
             else
                 Queue:DebugPrint('queue.priority_id_invalid', 'Error adding a priority id, invalid data passed', {})
@@ -378,22 +438,24 @@ function Queue:AddPriority(id, power, temp)
         return true
     end
 
-    power = (power and type(power) == "number") and power or 10
+    power = (power and type(power) == 'number') and power or 10
 
     if temp then
-        local tempPower, tempEnd, tempId = Queue:HasTempPriority({id})
+        local tempPower, tempEnd, tempId = Queue:HasTempPriority({ id })
         id = tempId or id
 
-        Queue:GetTempPriorityList()[string_lower(id)] = {power = power, endTime = os_time() + temp} 
+        Queue:GetTempPriorityList()[string_lower(id)] = { power = power, endTime = os_time() + temp }
     else
         Queue:GetPriorityList()[string_lower(id)] = power
     end
-    
+
     return true
 end
 
 function Queue:RemovePriority(id)
-    if not id then return false end
+    if not id then
+        return false
+    end
     id = string_lower(id)
     Queue:GetPriorityList()[id] = nil
     return true
@@ -411,12 +473,16 @@ end
 
 function Queue:NotFull(firstJoin)
     local canJoin = Queue:GetPlayerCount() + Queue:ConnectingSize() < Queue.MaxPlayers
-    if firstJoin and canJoin then canJoin = Queue:GetSize() <= 1 end
+    if firstJoin and canJoin then
+        canJoin = Queue:GetSize() <= 1
+    end
     return canJoin
 end
 
 function Queue:SetPos(ids, newPos)
-    if newPos <= 0 or newPos > Queue:GetSize() then return false end
+    if newPos <= 0 or newPos > Queue:GetSize() then
+        return false
+    end
 
     local pos, data = Queue:IsInQueue(ids, true)
     local queueList = Queue:GetQueueList()
@@ -432,90 +498,112 @@ function Queue:CanJoin(src, cb)
         local await = true
 
         data.func(src, function(reason)
-            if reason and type(reason) == "string" then allow = false cb(reason) end
+            if reason and type(reason) == 'string' then
+                allow = false
+                cb(reason)
+            end
             await = false
         end)
 
-        while await do Citizen.Wait(0) end
+        while await do
+            Citizen.Wait(0)
+        end
 
-        if not allow then return end
+        if not allow then
+            return
+        end
     end
 
-    if allow then cb(false) end
+    if allow then
+        cb(false)
+    end
 end
 
 function Queue:OnJoin(cb, resource)
-    if not cb then return end
+    if not cb then
+        return
+    end
 
-    local tmp = {resource = resource, func = cb}
+    local tmp = { resource = resource, func = cb }
     table_insert(_Queue.JoinCbs, tmp)
 end
 
-exports("GetQueueExports", function()
+exports('GetQueueExports', function()
     return Queue
 end)
 
 local function queueFormatTime(seconds)
     seconds = math.max(0, tonumber(seconds) or 0)
-    return string_format("%02d:%02d:%02d", math_floor(seconds / 3600), math_floor((seconds % 3600) / 60), math_floor(seconds % 60))
+    return string_format(
+        '%02d:%02d:%02d',
+        math_floor(seconds / 3600),
+        math_floor((seconds % 3600) / 60),
+        math_floor(seconds % 60)
+    )
 end
 
 local function queueCardReplace(value, vars)
-    if type(value) ~= "string" then return value end
+    if type(value) ~= 'string' then
+        return value
+    end
 
-    return value:gsub("%${([%w_]+)}", function(key)
+    return value:gsub('%${([%w_]+)}', function(key)
         local replacement = vars[key]
-        if replacement == nil then return "" end
+        if replacement == nil then
+            return ''
+        end
         return tostring(replacement)
     end)
 end
 
 local function queueCard(deferrals, data, position, queueSize, status, queueTime)
-    if not Config.Card or not Config.Card.enabled then return false end
+    if not Config.Card or not Config.Card.enabled then
+        return false
+    end
 
     local card = Config.Card
     local vars = {
         playerName = data and data.name or Kora.lang('card.player'),
         position = position or 0,
         queueSize = queueSize or 0,
-        queueTime = queueTime or "00:00:00",
+        queueTime = queueTime or '00:00:00',
         priority = data and data.priority or 0,
         serverName = Queue.InitHostName or Kora.lang('card.server_name'),
         maxPlayers = Queue.MaxPlayers,
-        status = status or Kora.lang('card.waiting_short')
+        status = status or Kora.lang('card.waiting_short'),
     }
 
     local body = {}
 
-    if card.image and card.image.enabled and card.image.url and card.image.url ~= "" then
+    if card.image and card.image.enabled and card.image.url and card.image.url ~= '' then
         table_insert(body, {
-            type = "Image",
+            type = 'Image',
             url = queueCardReplace(card.image.url, vars),
-            size = card.image.size or "Large",
-            horizontalAlignment = card.image.horizontalAlignment or "Center",
-            altText = card.title or Kora.lang('card.server_image')
+            size = card.image.size or 'Large',
+            horizontalAlignment = card.image.horizontalAlignment or 'Center',
+            altText = card.title or Kora.lang('card.server_image'),
         })
     end
 
-    if card.title and card.title ~= "" then
+    if card.title and card.title ~= '' then
         table_insert(body, {
-            type = "TextBlock",
+            type = 'TextBlock',
             text = queueCardReplace(card.title, vars),
-            weight = "Bolder",
-            size = "ExtraLarge",
-            horizontalAlignment = "Center",
-            wrap = true
+            weight = 'Bolder',
+            size = 'ExtraLarge',
+            horizontalAlignment = 'Center',
+            wrap = true,
         })
     end
 
-    if card.description and card.description ~= "" then
+    if card.description and card.description ~= '' then
         table_insert(body, {
-            type = "TextBlock",
+            type = 'TextBlock',
             text = queueCardReplace(card.description, vars),
-            size = "Medium",
-            horizontalAlignment = "Center",
+            size = 'Medium',
+            horizontalAlignment = 'Center',
             wrap = true,
-            spacing = "Small"
+            spacing = 'Small',
         })
     end
 
@@ -546,49 +634,50 @@ local function queueCard(deferrals, data, position, queueSize, status, queueTime
 
     if #facts > 0 then
         table_insert(body, {
-            type = "FactSet",
+            type = 'FactSet',
             facts = facts,
-            spacing = "Medium"
+            spacing = 'Medium',
         })
     end
 
     if card.status and card.status.enabled ~= false then
         local statusText = status or card.status.waiting or Kora.lang('card.waiting_short')
         table_insert(body, {
-            type = "TextBlock",
-            text = (card.status.label and card.status.label ~= "" and ("**" .. card.status.label .. ":** ") or "") .. statusText,
-            horizontalAlignment = "Center",
+            type = 'TextBlock',
+            text = (card.status.label and card.status.label ~= '' and ('**' .. card.status.label .. ':** ') or '')
+                .. statusText,
+            horizontalAlignment = 'Center',
             wrap = true,
-            spacing = "Medium"
+            spacing = 'Medium',
         })
     end
 
     for _, extra in ipairs(card.extraText or {}) do
         table_insert(body, {
-            type = "TextBlock",
+            type = 'TextBlock',
             text = queueCardReplace(extra, vars),
-            horizontalAlignment = "Center",
+            horizontalAlignment = 'Center',
             wrap = true,
-            spacing = "Small"
+            spacing = 'Small',
         })
     end
 
-    if card.footer and card.footer ~= "" then
+    if card.footer and card.footer ~= '' then
         table_insert(body, {
-            type = "TextBlock",
+            type = 'TextBlock',
             text = queueCardReplace(card.footer, vars),
-            size = "Small",
+            size = 'Small',
             isSubtle = true,
-            horizontalAlignment = "Center",
+            horizontalAlignment = 'Center',
             wrap = true,
-            spacing = "Medium"
+            spacing = 'Medium',
         })
     end
 
     local payload = {
-        type = "AdaptiveCard",
-        version = "1.2",
-        body = body
+        type = 'AdaptiveCard',
+        version = '1.2',
+        body = body,
     }
 
     local ok = pcall(function()
@@ -606,24 +695,33 @@ local function playerConnect(name, setKickReason, deferrals)
     local connecting = true
 
     deferrals.defer()
-	
-	if Config.AntiSpam then
-		for i=Config.AntiSpamTimer,0,-1 do
-			deferrals.update(string.format(Config.PleaseWait, i))
-			Citizen.Wait(1000)
-		end
-	end
+
+    if Config.AntiSpam then
+        for i = Config.AntiSpamTimer, 0, -1 do
+            deferrals.update(string.format(Config.PleaseWait, i))
+            Citizen.Wait(1000)
+        end
+    end
 
     Citizen.CreateThread(function()
         while connecting do
             Citizen.Wait(100)
-            if not connecting then return end
+            if not connecting then
+                return
+            end
 
             if Config.Card and Config.Card.enabled then
-                queueCard(deferrals, {
-                    name = name,
-                    priority = 0
-                }, 0, 0, (Config.Card.status and Config.Card.status.connecting) or Config.Language.connecting, "00:00:00")
+                queueCard(
+                    deferrals,
+                    {
+                        name = name,
+                        priority = 0,
+                    },
+                    0,
+                    0,
+                    (Config.Card.status and Config.Card.status.connecting) or Config.Language.connecting,
+                    '00:00:00'
+                )
             else
                 deferrals.update(Config.Language.connecting)
             end
@@ -637,15 +735,20 @@ local function playerConnect(name, setKickReason, deferrals)
 
         local deferrals = _deferrals or deferrals
 
-        if msg then deferrals.update(tostring(msg) or "") end
+        if msg then
+            deferrals.update(tostring(msg) or '')
+        end
 
         Citizen.Wait(500)
 
         if not msg then
             deferrals.done()
-            if Config.EnableGrace then Queue:AddPriority(ids[1], Config.GracePower, Config.GraceTime) end
+            if Config.EnableGrace then
+                Queue:AddPriority(ids[1], Config.GracePower, Config.GraceTime)
+            end
         else
-            deferrals.done(tostring(msg) or "") CancelEvent()
+            deferrals.done(tostring(msg) or '')
+            CancelEvent()
         end
 
         return
@@ -654,7 +757,7 @@ local function playerConnect(name, setKickReason, deferrals)
     local function update(msg, _deferrals)
         local deferrals = _deferrals or deferrals
         connecting = false
-        deferrals.update(tostring(msg) or "")
+        deferrals.update(tostring(msg) or '')
     end
 
     local function updateCard(data, pos, queueSize, status, queueTime, _deferrals)
@@ -663,18 +766,26 @@ local function playerConnect(name, setKickReason, deferrals)
 
         if Config.Card and Config.Card.enabled then
             local shown = queueCard(target, data, pos, queueSize, status, queueTime)
-            if shown then return end
-            if not Config.Card.fallbackToText then return end
+            if shown then
+                return
+            end
+            if not Config.Card.fallbackToText then
+                return
+            end
         end
 
-        local msg = string_format(Config.Language.pos, pos or 0, queueSize or 0, queueTime or "00:00:00")
+        local msg = string_format(Config.Language.pos, pos or 0, queueSize or 0, queueTime or '00:00:00')
         target.update(msg)
     end
 
     if not ids then
         done(Config.Language.idrr)
         CancelEvent()
-        Queue:DebugPrint('queue.dropped_no_identifiers', "Dropped player, couldn't retrieve any of their identifiers", { name = name })
+        Queue:DebugPrint(
+            'queue.dropped_no_identifiers',
+            "Dropped player, couldn't retrieve any of their identifiers",
+            { name = name }
+        )
         return
     end
 
@@ -687,24 +798,37 @@ local function playerConnect(name, setKickReason, deferrals)
     local allow
 
     Queue:CanJoin(src, function(reason)
-        if reason == nil or allow ~= nil then return end
-        if reason == false or #_Queue.JoinCbs <= 0 then allow = true return end
+        if reason == nil or allow ~= nil then
+            return
+        end
+        if reason == false or #_Queue.JoinCbs <= 0 then
+            allow = true
+            return
+        end
 
         if reason then
             allow = false
             done(reason and tostring(reason) or Kora.lang('queue.blocked'))
             Queue:RemoveFromQueue(ids)
             Queue:RemoveFromConnecting(ids)
-            Queue:DebugPrint('queue.join_blocked', 'Player was blocked from joining', { name = name, reason = tostring(reason) })
+            Queue:DebugPrint(
+                'queue.join_blocked',
+                'Player was blocked from joining',
+                { name = name, reason = tostring(reason) }
+            )
             CancelEvent()
             return
         end
 
         allow = true
-    end) 
+    end)
 
-    while allow == nil do Citizen.Wait(0) end
-    if not allow then return end
+    while allow == nil do
+        Citizen.Wait(0)
+    end
+    if not allow then
+        return
+    end
 
     if Config.PriorityOnly and not Queue:IsPriority(ids) then
         done(Config.Language.wlonly)
@@ -718,13 +842,15 @@ local function playerConnect(name, setKickReason, deferrals)
         Queue:RemoveFromConnecting(ids)
 
         if Queue:NotFull() then
-
             if not Queue:IsInQueue(ids) then
                 Queue:AddToQueue(ids, connectTime, name, src, deferrals)
             end
 
             local added = Queue:AddToConnecting(ids, true, true, done)
-            if not added then CancelEvent() return end
+            if not added then
+                CancelEvent()
+                return
+            end
             done()
 
             return
@@ -747,9 +873,9 @@ local function playerConnect(name, setKickReason, deferrals)
     end
 
     local pos, data = Queue:IsInQueue(ids, true)
-    
+
     if not pos or not data then
-        done(Config.Language.err .. " [1]")
+        done(Config.Language.err .. ' [1]')
 
         Queue:RemoveFromQueue(ids)
         Queue:RemoveFromConnecting(ids)
@@ -760,18 +886,29 @@ local function playerConnect(name, setKickReason, deferrals)
 
     if Queue:NotFull(true) and _Queue.JoinDelay <= GetGameTimer() then
         local added = Queue:AddToConnecting(ids, true, true, done)
-        if not added then CancelEvent() return end
+        if not added then
+            CancelEvent()
+            return
+        end
 
         done()
         Queue:DebugPrint('queue.loading_in', 'Player is loading into the server', { name = name })
 
         return
     end
-    
-    local initialSeconds = data.queuetime()
-    updateCard(data, pos, Queue:GetSize(), (Config.Card.status and Config.Card.status.waiting) or Kora.lang('card.waiting_for_slot'), queueFormatTime(initialSeconds))
 
-    if rejoined then return end
+    local initialSeconds = data.queuetime()
+    updateCard(
+        data,
+        pos,
+        Queue:GetSize(),
+        (Config.Card.status and Config.Card.status.waiting) or Kora.lang('card.waiting_for_slot'),
+        queueFormatTime(initialSeconds)
+    )
+
+    if rejoined then
+        return
+    end
 
     while true do
         Citizen.Wait(500)
@@ -794,23 +931,42 @@ local function playerConnect(name, setKickReason, deferrals)
 
         if not data or not data.deferrals or not data.source or not pos then
             remove(Kora.lang('queue.invalid_queue_data'))
-            Queue:DebugPrint('queue.removed_invalid_data', 'Player was removed from the queue because of invalid data', { name = tostring(name) })
+            Queue:DebugPrint(
+                'queue.removed_invalid_data',
+                'Player was removed from the queue because of invalid data',
+                { name = tostring(name) }
+            )
             return
         end
 
         local endPoint = GetPlayerEndpoint(data.source)
-        if not endPoint then data.timeout = data.timeout + 0.5 else data.timeout = 0 end
+        if not endPoint then
+            data.timeout = data.timeout + 0.5
+        else
+            data.timeout = 0
+        end
 
         if data.timeout >= Config.QueueTimeOut and os_time() - connectTime > 5 then
             remove(Kora.lang('queue.removed_timeout'))
-            Queue:DebugPrint('queue.removed_timed_out', 'Player was removed from the queue because they timed out', { name = name })
+            Queue:DebugPrint(
+                'queue.removed_timed_out',
+                'Player was removed from the queue because they timed out',
+                { name = name }
+            )
             return
         end
 
         if pos <= 1 and Queue:NotFull() and _Queue.JoinDelay <= GetGameTimer() then
             local added = Queue:AddToConnecting(ids)
 
-            updateCard(data, 1, Queue:GetSize(), (Config.Card.status and Config.Card.status.joining) or Config.Language.joining, queueFormatTime(data.queuetime()), data.deferrals)
+            updateCard(
+                data,
+                1,
+                Queue:GetSize(),
+                (Config.Card.status and Config.Card.status.joining) or Config.Language.joining,
+                queueFormatTime(data.queuetime()),
+                data.deferrals
+            )
             Citizen.Wait(500)
 
             if not added then
@@ -821,7 +977,9 @@ local function playerConnect(name, setKickReason, deferrals)
 
             done(nil, data.deferrals)
 
-            if Config.EnableGrace then Queue:AddPriority(ids[1], Config.GracePower, Config.GraceTime) end
+            if Config.EnableGrace then
+                Queue:AddPriority(ids[1], Config.GracePower, Config.GraceTime)
+            end
 
             Queue:RemoveFromQueue(ids)
             Queue:DebugPrint('queue.loading_in', 'Player is loading into the server', { name = name })
@@ -829,12 +987,23 @@ local function playerConnect(name, setKickReason, deferrals)
         end
 
         local seconds = data.queuetime()
-        local qTime = string_format("%02d", math_floor((seconds % 86400) / 3600)) .. ":" .. string_format("%02d", math_floor((seconds % 3600) / 60)) .. ":" .. string_format("%02d", math_floor(seconds % 60))
+        local qTime = string_format('%02d', math_floor((seconds % 86400) / 3600))
+            .. ':'
+            .. string_format('%02d', math_floor((seconds % 3600) / 60))
+            .. ':'
+            .. string_format('%02d', math_floor(seconds % 60))
 
-        updateCard(data, pos, Queue:GetSize(), (Config.Card.status and Config.Card.status.waiting) or Kora.lang('card.waiting_for_slot'), qTime, data.deferrals)
+        updateCard(
+            data,
+            pos,
+            Queue:GetSize(),
+            (Config.Card.status and Config.Card.status.waiting) or Kora.lang('card.waiting_for_slot'),
+            qTime,
+            data.deferrals
+        )
     end
 end
-AddEventHandler("playerConnecting", playerConnect)
+AddEventHandler('playerConnecting', playerConnect)
 
 Citizen.CreateThread(function()
     local function remove(data, pos, msg)
@@ -848,19 +1017,27 @@ Citizen.CreateThread(function()
 
     while true do
         Citizen.Wait(1000)
-    
+
         local i = 1
-    
+
         while i <= Queue:ConnectingSize() do
             local data = Queue:GetConnectingList()[i]
-    
+
             local endPoint = GetPlayerEndpoint(data.source)
-    
+
             data.timeout = data.timeout + 1
-    
-            if ((data.timeout >= 300 and not endPoint) or data.timeout >= Config.ConnectTimeOut) and data.source ~= "debug" and os_time() - data.firstconnect > 5 then
+
+            if
+                ((data.timeout >= 300 and not endPoint) or data.timeout >= Config.ConnectTimeOut)
+                and data.source ~= 'debug'
+                and os_time() - data.firstconnect > 5
+            then
                 remove(data)
-                Queue:DebugPrint('queue.connecting_timed_out', 'Player was removed from the connecting queue because they timed out', { name = data.name })
+                Queue:DebugPrint(
+                    'queue.connecting_timed_out',
+                    'Player was removed from the connecting queue because they timed out',
+                    { name = data.name }
+                )
             else
                 i = i + 1
             end
@@ -871,26 +1048,26 @@ Citizen.CreateThread(function()
                 Queue:GetTempPriorityList()[id] = nil
             end
         end
-    
-        Queue.MaxPlayers = GetConvarInt("sv_maxclients", 30)
-        Queue.Debug = GetConvar("sv_debugqueue", "false") == "true" and true or false
-        Queue.DisplayQueue = GetConvar("sv_displayqueue", "true") == "true" and true or false
+
+        Queue.MaxPlayers = GetConvarInt('sv_maxclients', 30)
+        Queue.Debug = GetConvar('sv_debugqueue', 'false') == 'true' and true or false
+        Queue.DisplayQueue = GetConvar('sv_displayqueue', 'true') == 'true' and true or false
 
         local qCount = Queue:GetSize()
 
         if Queue.DisplayQueue then
             if Queue.InitHostName then
-                SetConvar("sv_hostname", (qCount > 0 and "[" .. tostring(qCount) .. "] " or "") .. Queue.InitHostName)
+                SetConvar('sv_hostname', (qCount > 0 and '[' .. tostring(qCount) .. '] ' or '') .. Queue.InitHostName)
             else
-                Queue.InitHostName = GetConvar("sv_hostname")
-                Queue.InitHostName = Queue.InitHostName ~= "default FXServer" and Queue.InitHostName or false
+                Queue.InitHostName = GetConvar('sv_hostname')
+                Queue.InitHostName = Queue.InitHostName ~= 'default FXServer' and Queue.InitHostName or false
             end
         end
     end
 end)
 
-RegisterServerEvent("Queue:playerActivated")
-AddEventHandler("Queue:playerActivated", function()
+RegisterServerEvent('Queue:playerActivated')
+AddEventHandler('Queue:playerActivated', function()
     local src = source
     local ids = Queue:GetIds(src)
 
@@ -902,7 +1079,7 @@ AddEventHandler("Queue:playerActivated", function()
     end
 end)
 
-AddEventHandler("playerDropped", function()
+AddEventHandler('playerDropped', function()
     local src = source
     local ids = Queue:GetIds(src)
 
@@ -911,13 +1088,17 @@ AddEventHandler("playerDropped", function()
         Queue:GetPlayerList()[src] = nil
         Queue:RemoveFromQueue(ids)
         Queue:RemoveFromConnecting(ids)
-        if Config.EnableGrace then Queue:AddPriority(ids[1], Config.GracePower, Config.GraceTime) end
+        if Config.EnableGrace then
+            Queue:AddPriority(ids[1], Config.GracePower, Config.GraceTime)
+        end
     end
 end)
 
-AddEventHandler("onResourceStop", function(resource)
-    if Queue.DisplayQueue and Queue.InitHostName and resource == GetCurrentResourceName() then SetConvar("sv_hostname", Queue.InitHostName) end
-    
+AddEventHandler('onResourceStop', function(resource)
+    if Queue.DisplayQueue and Queue.InitHostName and resource == GetCurrentResourceName() then
+        SetConvar('sv_hostname', Queue.InitHostName)
+    end
+
     for k, data in ipairs(_Queue.JoinCbs) do
         if data.resource == resource then
             table_remove(_Queue.JoinCbs, k)
@@ -928,19 +1109,22 @@ end)
 if Config.DisableHardCap then
     Queue:DebugPrint('queue.hardcap_disabled', 'Disabling hardcap', {})
 
-    AddEventHandler("onResourceStarting", function(resource)
-        if resource == "hardcap" then CancelEvent() return end
+    AddEventHandler('onResourceStarting', function(resource)
+        if resource == 'hardcap' then
+            CancelEvent()
+            return
+        end
     end)
-    
-    StopResource("hardcap")
+
+    StopResource('hardcap')
 end
 
 local testAdds = 0
 local commands = {}
 
 commands.addq = function()
-    Queue:DebugPrint("ADDED DEBUG QUEUE")
-    Queue:AddToQueue({"steam:110000103fd1bb1"..testAdds}, os_time(), "TestAdd: " .. testAdds, "debug")
+    Queue:DebugPrint('ADDED DEBUG QUEUE')
+    Queue:AddToQueue({ 'steam:110000103fd1bb1' .. testAdds }, os_time(), 'TestAdd: ' .. testAdds, 'debug')
     testAdds = testAdds + 1
 end
 
@@ -948,72 +1132,115 @@ commands.removeq = function(args)
     args[1] = tonumber(args[1])
     local name = Queue:GetQueueList()[args[1]] and Queue:GetQueueList()[args[1]].name or nil
     Queue:RemoveFromQueue(nil, nil, args[1])
-    Queue:DebugPrint("REMOVED " .. tostring(name) .. " FROM THE QUEUE")
+    Queue:DebugPrint('REMOVED ' .. tostring(name) .. ' FROM THE QUEUE')
 end
 
 commands.printq = function()
-    Queue:DebugPrint("CURRENT QUEUE LIST")
+    Queue:DebugPrint('CURRENT QUEUE LIST')
 
     for pos, data in ipairs(Queue:GetQueueList()) do
-        Queue:DebugPrint(pos .. ": [src: " .. data.source .. "] " .. data.name .. "[" .. data.ids[1] .. "] | Priority: " .. (tostring(data.priority and data.priority or false)) .. " | Last Msg: " .. (data.source ~= "debug" and GetPlayerLastMsg(data.source) or "debug") .. " | Timeout: " .. data.timeout .. " | Queue Time: " .. data.queuetime() .. " Seconds")
+        Queue:DebugPrint(
+            pos
+                .. ': [src: '
+                .. data.source
+                .. '] '
+                .. data.name
+                .. '['
+                .. data.ids[1]
+                .. '] | Priority: '
+                .. (tostring(data.priority and data.priority or false))
+                .. ' | Last Msg: '
+                .. (data.source ~= 'debug' and GetPlayerLastMsg(data.source) or 'debug')
+                .. ' | Timeout: '
+                .. data.timeout
+                .. ' | Queue Time: '
+                .. data.queuetime()
+                .. ' Seconds'
+        )
     end
 end
 
 commands.addc = function()
-    Queue:AddToConnecting({"debug"})
-    Queue:DebugPrint("ADDED DEBUG CONNECTING QUEUE")
+    Queue:AddToConnecting({ 'debug' })
+    Queue:DebugPrint('ADDED DEBUG CONNECTING QUEUE')
 end
 
 commands.removec = function(args)
     args[1] = tonumber(args[1])
     local name = Queue:GetConnectingList()[args[1]] and Queue:GetConnectingList()[args[1]].name or nil
     Queue:RemoveFromConnecting(nil, nil, args[1])
-    Queue:DebugPrint("REMOVED " .. tostring(name) .. " FROM THE CONNECTING LIST")
+    Queue:DebugPrint('REMOVED ' .. tostring(name) .. ' FROM THE CONNECTING LIST')
 end
 
 commands.printc = function()
-    Queue:DebugPrint("CURRENT CONNECTING LIST")
+    Queue:DebugPrint('CURRENT CONNECTING LIST')
 
     for pos, data in ipairs(Queue:GetConnectingList()) do
-        Queue:DebugPrint(pos .. ": [src: " .. data.source .. "] " .. data.name .. "[" .. data.ids[1] .. "] | Priority: " .. (tostring(data.priority and data.priority or false)) .. " | Last Msg: " .. (data.source ~= "debug" and GetPlayerLastMsg(data.source) or "debug") .. " | Timeout: " .. data.timeout)
+        Queue:DebugPrint(
+            pos
+                .. ': [src: '
+                .. data.source
+                .. '] '
+                .. data.name
+                .. '['
+                .. data.ids[1]
+                .. '] | Priority: '
+                .. (tostring(data.priority and data.priority or false))
+                .. ' | Last Msg: '
+                .. (data.source ~= 'debug' and GetPlayerLastMsg(data.source) or 'debug')
+                .. ' | Timeout: '
+                .. data.timeout
+        )
     end
 end
 
 commands.printl = function()
     for k, joined in pairs(Queue:GetPlayerList()) do
-        Queue:DebugPrint(k .. ": " .. tostring(joined))
+        Queue:DebugPrint(k .. ': ' .. tostring(joined))
     end
 end
 
 commands.printp = function()
-    Queue:DebugPrint("CURRENT PRIORITY LIST")
+    Queue:DebugPrint('CURRENT PRIORITY LIST')
 
     for id, power in pairs(Queue:GetPriorityList()) do
-        Queue:DebugPrint(id .. ": " .. tostring(power))
+        Queue:DebugPrint(id .. ': ' .. tostring(power))
     end
 end
 
 commands.printcount = function()
-    Queue:DebugPrint("Player Count: " .. Queue:GetPlayerCount())
+    Queue:DebugPrint('Player Count: ' .. Queue:GetPlayerCount())
 end
 
 commands.printtp = function()
-    Queue:DebugPrint("CURRENT TEMP PRIORITY LIST")
+    Queue:DebugPrint('CURRENT TEMP PRIORITY LIST')
 
     for k, data in pairs(Queue:GetTempPriorityList()) do
-        Queue:DebugPrint(k .. ": Power: " .. tostring(data.power) .. " | EndTime: " .. tostring(data.endTime) .. " | CurTime: " .. tostring(os_time()))
+        Queue:DebugPrint(
+            k
+                .. ': Power: '
+                .. tostring(data.power)
+                .. ' | EndTime: '
+                .. tostring(data.endTime)
+                .. ' | CurTime: '
+                .. tostring(os_time())
+        )
     end
 end
 
 commands.removetp = function(args)
-    if not args[1] then return end
+    if not args[1] then
+        return
+    end
 
     Queue:GetTempPriorityList()[args[1]] = nil
-    Queue:DebugPrint("REMOVED " .. args[1] .. " FROM THE TEMP PRIORITY LIST")
+    Queue:DebugPrint('REMOVED ' .. args[1] .. ' FROM THE TEMP PRIORITY LIST')
 end
 
 commands.setpos = function(args)
-    if not args[1] or not args[2] then return end
+    if not args[1] or not args[2] then
+        return
+    end
 
     args[1], args[2] = tonumber(args[1]), tonumber(args[2])
 
@@ -1021,27 +1248,31 @@ commands.setpos = function(args)
 
     Queue:SetPos(data.ids, args[2])
 
-    Queue:DebugPrint("SET " .. data.name .. "'s QUEUE POSITION TO: " .. args[2])
+    Queue:DebugPrint('SET ' .. data.name .. "'s QUEUE POSITION TO: " .. args[2])
 end
 
 commands.setdata = function(args)
-    if not args[1] or not args[2] or not args[3] then return end
+    if not args[1] or not args[2] or not args[3] then
+        return
+    end
     args[1] = tonumber(args[1])
 
     local num = tonumber(args[3])
     local data = Queue:GetQueueList()[args[1]]
 
-    if args[2] == "queuetime" then
+    if args[2] == 'queuetime' then
         local time = data.queuetime()
         local dif = time - num
 
         data.firstconnect = data.firstconnect + dif
-        data.queuetime = function() return (os_time() - data.firstconnect) end
+        data.queuetime = function()
+            return (os_time() - data.firstconnect)
+        end
     else
         data[args[2]] = num and num or args[3]
     end
 
-    Queue:DebugPrint("SET " .. data.name .. "'s " .. args[2] .. " DATA TO " .. args[3])
+    Queue:DebugPrint('SET ' .. data.name .. "'s " .. args[2] .. ' DATA TO ' .. args[3])
 end
 
 commands.commands = function()
@@ -1050,8 +1281,8 @@ commands.commands = function()
     end
 end
 
-AddEventHandler("rconCommand", function(command, args)
-    if command == "queue" and commands[args[1]] then
+AddEventHandler('rconCommand', function(command, args)
+    if command == 'queue' and commands[args[1]] then
         command = args[1]
         table_remove(args, 1)
         commands[command](args)
